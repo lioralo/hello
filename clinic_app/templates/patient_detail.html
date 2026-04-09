@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <h1>{{ patient.name }}</h1>
+    <p>Email: {{ patient.email or 'N/A' }} | Phone: {{ patient.phone or 'N/A' }}</p>
+    <div class="alert alert-warning">
+        <h4>Current Debt: ${{ "%.2f"|format(patient.total_debt) }}</h4>
+    </div>
+    <div class="mb-3">
+        <a href="{{ url_for('add_session', patient_id=patient.id) }}" class="btn btn-success">Log Session (Add Debt)</a>
+        <a href="{{ url_for('add_payment', patient_id=patient.id) }}" class="btn btn-primary">Record Payment (Reduce Debt)</a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <h3>Session History</h3>
+            <ul class="list-group">
+                {% for session in sessions %}
+                <li class="list-group-item">
+                    <strong>{{ session.date.strftime('%Y-%m-%d') }}</strong> - ${{ "%.2f"|format(session.fee) }}
+                    <br>
+                    <small>Duration: {{ session.duration }} mins</small>
+                    {% if session.notes %}
+                    <br>
+                    <small>Notes: {{ session.notes }}</small>
+                    {% endif %}
+                </li>
+                {% else %}
+                <li class="list-group-item">No sessions recorded.</li>
+                {% endfor %}
+            </ul>
+        </div>
+        <div class="col-md-6">
+            <h3>Payment History</h3>
+            <ul class="list-group">
+                {% for payment in payments %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong>{{ payment.date.strftime('%Y-%m-%d') }}</strong> - ${{ "%.2f"|format(payment.amount) }}
+                        <br>
+                        <small>Receipt: {{ payment.receipt_number }}</small>
+                    </div>
+                    <a href="{{ url_for('download_receipt', payment_id=payment.id) }}" class="btn btn-sm btn-outline-secondary">Download Receipt</a>
+                </li>
+                {% else %}
+                <li class="list-group-item">No payments recorded.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+{% endblock %}
